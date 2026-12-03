@@ -6,7 +6,8 @@ services:
     ports:
       - "8080:80"
     environment:
-      DB_NAME: ${DB_NAME:-db}
+      DB_HOST: ${DB_HOST:-db}
+      DB_NAME: ${DB_NAME:-appdb}
       DB_USER: ${DB_USER:-appuser}
       DB_PASSWORD: ${DB_PASSWORD:-HouseHereThere}
     volumes:
