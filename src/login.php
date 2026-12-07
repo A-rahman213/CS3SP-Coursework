@@ -10,17 +10,36 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
 
-    $stmnt = $pdo->prepare("SELECT * FROM users where email = ?");
-    $stmnt->execute([$email]);
-    $user = $stmnt->fetch();
-    
-    if(password_verify($password, $user['userpassword'])){
-      $_SESSION['user_id'] = $user['id'];
-      $_SESSION['username'] = $user['username'];
+    $passwordCheck = preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z0-9]+$/', $password);
+    $emailCheck = preg_match('/^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/', $email);
 
-      header('Location: main.php');
-
+    if($passwordCheck){
+        if($emailCheck){
+           try{
+              $stmnt = $pdo->prepare("SELECT * FROM users where email = ?");
+              $stmnt->execute([$email]);
+              $user = $stmnt->fetch();
+              if(!is_null($user)){
+                  if(password_verify($password, $user['userpassword'])){
+                      $_SESSION['user_id'] = $user['id'];
+                      $_SESSION['username'] = $user['username'];
+                      header('Location: main.php');
+                  } else{
+                      $error = "<p style='color: red;'>Error: Invalid credentials</p>";
+                  }
+              } else{
+                  $error = "<p style='color: red;'>Error: Unable to sign in</p>";
+              }
+            } catch(Exception $e){
+                $error = $e;
+            }
+          }
+    } else{
+      $error = "<p style='color: red;'>Error: invalid </p>";
     }
+    
+    
+    
 }
 
 require_once __DIR__ . '/navbar.php'
@@ -39,7 +58,7 @@ require_once __DIR__ . '/navbar.php'
         <div class="row mb-3">
           <label for=inputEmail class="col-sm-2 col-form-label">Email:</label>
           <div class="col-sm-10">
-            <input type="email" class="form-control" name="email"  id="inputEmail"/>
+            <input type="email" class="form-control" name="email" id="inputEmail"/>
           </div>
         </div>
         <div class="row mb-3">
@@ -49,6 +68,7 @@ require_once __DIR__ . '/navbar.php'
           </div>
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
+        <?php print($error) ?>
         <p><a href="signup.php" class="link-primary"> No account? Sign up here! </a></p>
       </div>
     </form>

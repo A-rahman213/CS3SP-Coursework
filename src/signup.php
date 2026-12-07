@@ -12,14 +12,33 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
 
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $passwordCheck = preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z0-9]+$/', $password);
+    $emailCheck = preg_match('/^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/', $email);
+    $usernameCheck = preg_match('/[A-Za-z-0-9]/', $username);
 
-    $stmnt = $pdo->prepare("INSERT INTO users (email, userpassword, username) VALUES (?, ?, ?)");
-    $stmnt->execute([$email, $passwordHash, $username]);
-    $user = $stmnt->fetch();
-     
+    if($passwordCheck){
+        if($emailCheck){
+          if($usernameCheck){
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+            $stmnt = $pdo->prepare("INSERT INTO users (email, userpassword, username) VALUES (?, ?, ?)");
+            $stmnt->execute([$email, $passwordHash, $username]);
+            $user = $stmnt->fetch();
+
+            header('Location: login.php');
+          } else{
+            $error = "<p style='color: red;'>Error: username does not match requirements</p>";
+          }
+        } else{
+          $error = "<p style='color: red;'>Error: not a valid email</p>";
+        }
+      } else{
+        $error = "<p style='color: red;'>Error: password does not match requirements</p>";
+      }
 }
 
+
+    
 require_once __DIR__ . '/navbar.php';
 ?>
 
@@ -49,11 +68,23 @@ require_once __DIR__ . '/navbar.php';
           </div>
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
+        <?php print($error)?>
         <p><a href="login.php" class="link-primary">Have an account? Sign in</a><p>
       </div>
     </form>
   </div>
-
-  <div class="col"></div>
+  <!--password guidance-->
+  <div class="col">
+    <div class="bg-light">
+      <p>Username Requirements</p>
+      <p>- Only Alphanumerical characters</p>
+      <br>
+      <p>Password requirements:</p>
+      <p>- Must contain at least 8 characters</p>
+      <p>- Must contain at least one number</p>
+      <p>- Must contain at least one capitalised letter</p>
+      <p>- Must contain no special characters</p>
+    </div>
+  </div>
 </div>
 
