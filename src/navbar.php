@@ -1,5 +1,5 @@
 <?php
-    
+require_once __DIR__ . '/header.php';
 ?>
 <!-- imports Bootstrap CSS and creates a navbar to be used on all pages-->
 <!doctype html>
