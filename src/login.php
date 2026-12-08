@@ -23,7 +23,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
                   if(password_verify($password, $user['userpassword'])){
                       $_SESSION['user_id'] = $user['id'];
                       $_SESSION['username'] = $user['username'];
-                      header('Location: main.php');
+                      header('Location: index.php');
                   } else{
                       $error = "<p style='color: red;'>Error: Invalid credentials</p>";
                   }

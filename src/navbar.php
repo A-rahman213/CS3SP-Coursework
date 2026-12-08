@@ -15,7 +15,7 @@
     <body>
     <nav class="navbar bg-info" data-bs-theme="dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="main.php">Blogsite</a>
+            <a class="navbar-brand" href="index.php">Blogsite</a>
             <form class="d-flex">
                 <a class="nav-link text-light" href="#">My Account</a>
                 <?php if (empty($_SESSION['user_id'])):?>
